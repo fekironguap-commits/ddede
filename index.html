@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NFL Blitz 2001 - PlayStation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 15px;
+            background: #202020;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 5px;
+        }
+
+        #game {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            background: black;
+        }
+
+        #loading {
+            padding: 20px;
+            font-size: 16px;
+        }
+
+        #file-picker {
+            padding: 15px;
+        }
+
+        input {
+            max-width: 90%;
+            padding: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #0064ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background: #004dcc;
+        }
+
+        #status {
+            padding: 10px;
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="game-container">
+
+    <header>
+        <h1>NFL Blitz 2001</h1>
+        <div>PlayStation Emulator</div>
+    </header>
+
+    <div id="file-picker">
+        <p>Selecciona tu archivo ISO de PlayStation:</p>
+
+        <input
+            type="file"
+            id="rom"
+            accept=".iso,.bin,.cue,.chd,.pbp"
+        >
+
+        <br>
+
+        <button id="start">JUGAR</button>
+    </div>
+
+    <div id="status">
+        Esperando archivo del juego...
+    </div>
+
+    <div id="loading" hidden>
+        Cargando emulador...
+    </div>
+
+    <div id="game"></div>
+
+</div>
+
+<script>
+    const romInput = document.getElementById("rom");
+    const startButton = document.getElementById("start");
+    const statusText = document.getElementById("status");
+    const loading = document.getElementById("loading");
+
+    let emulatorStarted = false;
+    let gameObjectURL = null;
+
+    startButton.addEventListener("click", function () {
+
+        const file = romInput.files[0];
+
+        if (!file) {
+            statusText.textContent =
+                "Primero selecciona un archivo ISO.";
+            return;
+        }
+
+        if (emulatorStarted) {
+            statusText.textContent =
+                "El emulador ya se está ejecutando.";
+            return;
+        }
+
+        emulatorStarted = true;
+
+        statusText.textContent =
+            "Preparando " + file.name + "...";
+
+        loading.hidden = false;
+
+        gameObjectURL = URL.createObjectURL(file);
+
+        // Configuración de EmulatorJS
+        window.EJS_player = "#game";
+        window.EJS_core = "psx";
+        window.EJS_gameName = "NFL Blitz 2001";
+        window.EJS_color = "#0064ff";
+        window.EJS_startOnLoaded = true;
+
+        window.EJS_pathtodata =
+            "https://cdn.emulatorjs.org/stable/data/";
+
+        window.EJS_gameUrl = gameObjectURL;
+
+        window.EJS_onGameStart = function () {
+            loading.hidden = true;
+            document.getElementById("file-picker").hidden = true;
+            statusText.textContent = "¡Disfruta del juego!";
+        };
+
+        const script = document.createElement("script");
+
+        script.src =
+            "https://cdn.emulatorjs.org/stable/data/loader.js";
+
+        script.onload = function () {
+            statusText.textContent =
+                "Emulador cargado. Preparando juego...";
+        };
+
+        script.onerror = function () {
+            emulatorStarted = false;
+            loading.hidden = true;
+
+            statusText.textContent =
+                "Error al cargar EmulatorJS. Comprueba tu conexión.";
+        };
+
+        document.body.appendChild(script);
+
+    });
+</script>
+
+</body>
+</html>
